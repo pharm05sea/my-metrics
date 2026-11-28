@@ -1,0 +1,15 @@
+{
+  "id": "permit_due",
+  "menu": "permit",
+  "name": "인허가·표시 검토(S07) — 기준월 완료 예정",
+  "purpose": "S07 단계 중 계획 완료일이 기준월인 마일스톤",
+  "sql": "SELECT m.project_id AS 과제, p.product_name AS 제품명, p.product_category AS 분류, strftime(m.planned_start_date, '%Y-%m-%d') AS 계획_시작일, strftime(m.planned_completion_date, '%Y-%m-%d') AS 계획_완료일, COALESCE(strftime(m.actual_completion_date, '%Y-%m-%d'), '') AS 실제_완료일, m.milestone_status AS 상태, CASE WHEN m.actual_completion_date IS NULL THEN '미완료' WHEN m.actual_completion_date > m.planned_completion_date THEN CAST(m.actual_completion_date - m.planned_completion_date AS VARCHAR) || '일 지연' ELSE '준수' END AS 일정 FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.stage_code = 'S07' AND m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소' ORDER BY m.planned_completion_date",
+  "sources": [
+    "milestones.stage_code",
+    "milestones.planned_completion_date",
+    "milestones.actual_completion_date",
+    "milestones.milestone_status",
+    "projects.product_name"
+  ],
+  "note": "허가·신고 번호, 기관, 표시사항 검토 결과 데이터는 없음 — S07 단계 일정만 보여 줌."
+}

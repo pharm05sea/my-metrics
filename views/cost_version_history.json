@@ -1,0 +1,14 @@
+{
+  "id": "cost_version_history",
+  "menu": "cost",
+  "name": "견적 차수 이력 (기준월에 견적이 있는 과제)",
+  "purpose": "기준월에 견적이 나온 과제의 V1부터 기준월까지 차수별 원가와 상태",
+  "sql": "SELECT c.project_id AS 과제, MAX(p.product_name) AS 제품명, MAX(c.target_unit_cost) AS 목표_원가, string_agg(c.estimate_version || ' ' || COALESCE(CAST(c.estimated_unit_cost AS VARCHAR), '-') || '(' || c.quotation_status || ')', ' → ' ORDER BY c.estimate_version) AS 차수_이력 FROM cost_estimates c JOIN projects p ON p.project_id = c.project_id WHERE c.estimate_date <= DATE '{month_end}' AND c.project_id IN (SELECT project_id FROM cost_estimates WHERE estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}') GROUP BY c.project_id ORDER BY c.project_id",
+  "sources": [
+    "cost_estimates.estimate_version",
+    "cost_estimates.estimated_unit_cost",
+    "cost_estimates.quotation_status",
+    "cost_estimates.estimate_date"
+  ],
+  "note": "어느 차수를 최신·채택으로 볼지는 사전 6장 7번(확정 견적 기준)을 따름."
+}

@@ -36,5 +36,6 @@
     }
   ],
   "unanswerable": "실제 생산·판매 수량(project_volumes는 합성·가정 데이터) · 같은 행의 예상·목표 원가가 같은 단위·포함 범위라는 전제(사전상 미정, 담당자 확인 전 — 통화는 원으로 확정)",
-  "decision": null
+  "decision": null,
+  "better": "down"
 }

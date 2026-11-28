@@ -1,0 +1,16 @@
+{
+  "id": "ms_due_list",
+  "menu": "ms",
+  "name": "기준월 완료 예정 마일스톤",
+  "purpose": "계획 완료일이 기준월인 마일스톤 목록 (일정 준수율·지연 건수 카드의 대상과 같은 범위)",
+  "sql": "SELECT m.project_id AS 과제, p.product_name AS 제품명, m.stage_code || ' ' || m.stage_name AS 단계, strftime(m.planned_completion_date, '%Y-%m-%d') AS 계획_완료일, COALESCE(strftime(m.actual_completion_date, '%Y-%m-%d'), '') AS 실제_완료일, m.milestone_status AS 상태, CASE WHEN m.actual_completion_date IS NULL THEN '미완료' WHEN m.actual_completion_date > m.planned_completion_date THEN CAST(m.actual_completion_date - m.planned_completion_date AS VARCHAR) || '일 지연' ELSE '준수' END AS 일정 FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소' ORDER BY m.planned_completion_date, m.project_id",
+  "sources": [
+    "milestones.planned_completion_date",
+    "milestones.actual_completion_date",
+    "milestones.milestone_status",
+    "milestones.stage_code",
+    "projects.product_name",
+    "projects.project_status"
+  ],
+  "note": "취소 과제의 마일스톤은 제외(지표 카드와 같은 기준). 미완료가 실제로 지연인지는 추출 기준일이 미정이라 판단하지 않음."
+}

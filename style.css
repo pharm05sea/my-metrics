@@ -129,3 +129,69 @@ code.mid { font-size: 11.5px; color: var(--dim); }
 .tmode { margin-left: 8px; display: inline-flex; gap: 4px; vertical-align: middle; }
 .tmode button { font: inherit; font-size: 12px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
 .tmode button.on { background: var(--c0); border-color: var(--c0); color: #fff; }
+
+/* ===== 제품기획개발 디자인 (어둡게·밝게) ===== */
+:root[data-theme="light"] { --bg: #eef3f7; --panel: #ffffff; --ink: #13212c; --body: #33444f; --dim: #5b6f7e; --line: #d9e3ea;
+  --accent: #0a9e98; --accent-soft: #e2f5f4; --c0: #0a9e98; --c1: #c97a00; --c2: #6d5bd0; --c3: #be185d;
+  --ok: #13895a; --ok-soft: #e4f4ec; --bad: #c73a3a; --bad-soft: #fbe9e9; --code: #eef3f6; --chip: #f6f9fb; --glow: 0 1px 2px rgba(16,40,60,.06), 0 6px 18px rgba(16,40,60,.06); }
+:root[data-theme="dark"] { --bg: #070d14; --panel: #0f1b27; --ink: #e8f1f7; --body: #c5d3dd; --dim: #8fa3b3; --line: rgba(120,200,230,.18);
+  --accent: #14d8d0; --accent-soft: rgba(20,216,208,.14); --c0: #14d8d0; --c1: #f5a524; --c2: #a78bfa; --c3: #f472b6;
+  --ok: #3ddc97; --ok-soft: rgba(61,220,151,.12); --warn: #f5a524; --warn-soft: rgba(245,165,36,.14); --bad: #ff6b6b; --bad-soft: rgba(255,107,107,.12);
+  --code: rgba(140,170,190,.14); --chip: rgba(140,170,190,.08); --glow: 0 0 0 1px rgba(20,216,208,.12), 0 8px 28px rgba(0,0,0,.45); }
+body { background: radial-gradient(1100px 520px at 85% -10%, color-mix(in srgb, var(--accent) 9%, transparent), transparent), var(--bg); }
+.shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--panel); border-right: 1px solid var(--line); padding: 22px 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.brand { font-size: 20px; font-weight: 800; color: var(--ink); margin: 4px 8px 16px; padding-bottom: 16px; border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.side .tabs { flex-direction: column; max-width: none; background: transparent; border: 0; padding: 0; margin: 0 0 10px; gap: 3px; box-shadow: none; }
+.side .tabs button { flex: none; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 10px; color: var(--ink); font-weight: 600; }
+.side .tabs button[aria-selected="true"] { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 28%, transparent), transparent); color: var(--ink); box-shadow: inset 3px 0 0 var(--accent); font-weight: 800; }
+.offnav { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 2px; }
+.offnav span { display: flex; align-items: center; gap: 10px; padding: 9px 12px; color: var(--dim); font-size: 14px; }
+.offnav small { margin-left: auto; white-space: nowrap; font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; }
+.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#app { max-width: 1240px; margin: 0; padding: 22px 26px 48px; }
+.title { font-size: 28px; padding-left: 14px; border-left: 5px solid var(--accent); }
+.themebtn { margin-left: auto; font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; }
+code { background: var(--code); color: var(--ink); }
+select, .mcard, .tile, .trend { background: var(--panel); color: var(--ink); }
+.chip { background: var(--chip); }
+.panel, .tile, .trend { box-shadow: var(--glow); }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.tile { border-left: 4px solid var(--c0); } .tile:nth-child(even) { border-left-color: var(--c1); }
+.lin .nd rect, .lin .nd.dv .n1, .lin .nd.dv .n2 { fill: var(--panel); }
+.dot { stroke: var(--panel); }
+.gd, .delta.gd b { color: var(--ok); } .bd, .delta.bd b { color: var(--bad); } .delta.nt b { color: var(--ink); }
+.tmode button.on { color: #04141a; }
+@media (max-width: 900px) { .shell { grid-template-columns: 1fr; } .side { position: static; height: auto; } .offnav { display: none; } .side .tabs { flex-direction: row; } #app { padding: 16px; } }
+
+.tiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.tile .name, .tile b { word-break: keep-all; }
+
+/* 글꼴: 나눔고딕으로 통일 (코드·ID 표시는 고정폭 유지) */
+body, button, select, input, .tile, .trend, .mcard, .side, .chart text, .lin text { font-family: "Nanum Gothic", "NanumGothic", "나눔고딕", "Malgun Gothic", sans-serif; }
+
+/* 조회 목록 표 */
+.view { margin: 0 0 22px; } .view h3 { margin: 6px 0 8px; }
+.vt { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.vt th { position: sticky; top: 0; background: var(--panel); color: var(--dim); font-weight: 700; text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.vt td { padding: 6px 10px; border-bottom: 1px solid var(--line); color: var(--ink); white-space: nowrap; }
+.vt td.n { text-align: right; } .vt td.bad { color: var(--bad); font-weight: 700; } .vt td.good { color: var(--ok); }
+.vt tbody tr:hover td { background: var(--accent-soft); }
+.view .scroll { max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.vsql summary { cursor: pointer; font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+.vnote { margin: 6px 0 0; }
+
+/* 보고서 */
+.rhead { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; } .rhead > div { flex: 1; }
+.rtitle { margin: 0 0 4px; font-size: 20px; color: var(--ink); }
+@media print {
+  .side, header.top .bar, .themebtn, footer.fineprint, details.vsql { display: none !important; }
+  .shell { display: block; } #app { max-width: none; padding: 0; }
+  section.panel { display: none !important; box-shadow: none; border: 0; } section#tab-report { display: block !important; }
+  .view .scroll { max-height: none; overflow: visible; border: 0; }
+  :root { --bg: #fff; --panel: #fff; --ink: #000; --dim: #444; --line: #ccc; }
+  body { background: #fff; }
+}
+
+/* 표 결과값 가운데 정렬 (첫 열 = 항목 이름은 왼쪽) */
+.vt th:not(:first-child), .vt td:not(:first-child), .vt td.n { text-align: center; }

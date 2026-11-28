@@ -1,0 +1,16 @@
+{
+  "id": "partner_list",
+  "menu": "partner",
+  "name": "제조사 목록",
+  "purpose": "협력사별 유형·적격 상태·맡은 과제·계약·최근 평가·품질 이슈 (집계 후 연결해 중복 없음)",
+  "sql": "WITH pr AS (SELECT primary_partner_id AS partner_id, COUNT(*) AS n_all, COUNT(*) FILTER (WHERE project_status = '진행중') AS n_active FROM projects GROUP BY 1), sub AS (SELECT partner_id, COUNT(DISTINCT project_id) AS n_sub FROM project_partners WHERE role <> '주 협력사' GROUP BY 1), ev AS (SELECT partner_id, arg_max(grade, evaluation_date) AS grade, MAX(evaluation_date) AS last_eval FROM partner_evaluations WHERE evaluation_date <= DATE '{month_end}' GROUP BY 1), qi AS (SELECT partner_id, COUNT(*) AS n_issue, COUNT(*) FILTER (WHERE severity = '중대') AS n_major FROM quality_issues WHERE issue_date <= DATE '{month_end}' GROUP BY 1) SELECT x.partner_id AS 협력사, x.partner_name AS 협력사명, x.partner_type AS 유형, x.country AS 국가, COALESCE(x.qualification_status, '(빈 칸)') AS 적격_상태, COALESCE(pr.n_active, 0) AS 진행중_과제, COALESCE(pr.n_all, 0) AS 주협력_과제, COALESCE(sub.n_sub, 0) AS 보조참여_과제, strftime(c.contract_end, '%Y-%m-%d') AS 계약_종료일, COALESCE(ev.grade, '') AS 최근_등급, COALESCE(qi.n_issue, 0) AS 품질이슈_누적, COALESCE(qi.n_major, 0) AS 중대_이슈 FROM partners x LEFT JOIN pr USING (partner_id) LEFT JOIN sub USING (partner_id) LEFT JOIN ev USING (partner_id) LEFT JOIN qi USING (partner_id) LEFT JOIN partner_contracts c USING (partner_id) WHERE x.partner_type = '제조사' ORDER BY 진행중_과제 DESC, 주협력_과제 DESC, x.partner_id",
+  "sources": [
+    "partners.*",
+    "projects.primary_partner_id",
+    "project_partners.role",
+    "partner_evaluations.grade",
+    "quality_issues.severity",
+    "partner_contracts.contract_end"
+  ],
+  "note": "적격 상태·과제 상태는 현재 값. 계약·평가·품질 이슈·보조 협력사는 합성·가정 데이터(tools/make_partner_extra.py). 과제가 없는 협력사도 '0'으로 표시."
+}

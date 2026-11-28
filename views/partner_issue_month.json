@@ -1,0 +1,13 @@
+{
+  "id": "partner_issue_month",
+  "menu": "partner",
+  "name": "제조사 기준월 품질 이슈",
+  "purpose": "이슈 발생일이 기준월인 품질 이슈",
+  "sql": "SELECT q.issue_id AS 이슈, strftime(q.issue_date, '%Y-%m-%d') AS 발생일, q.partner_id AS 협력사, x.partner_name AS 협력사명, q.project_id AS 과제, p.product_name AS 제품명, q.severity AS 심각도, q.issue_status AS 조치_상태 FROM quality_issues q JOIN partners x USING (partner_id) JOIN projects p ON p.project_id = q.project_id WHERE q.issue_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND x.partner_type = '제조사' ORDER BY CASE q.severity WHEN '중대' THEN 0 WHEN '보통' THEN 1 ELSE 2 END, q.issue_date",
+  "sources": [
+    "quality_issues.issue_date",
+    "quality_issues.severity",
+    "quality_issues.issue_status"
+  ],
+  "note": "품질 이슈는 합성·가정 데이터."
+}

@@ -1,8 +1,10 @@
 {
-  "title": "월간 운영 회의",
+  "title": "제품기획개발 월간 현황",
   "headline": [
     "project_total",
     "project_status_active",
+    "milestone_ontime_rate",
+    "cost_ratio_volume_weighted",
     "partner_type_active_projects"
   ],
   "trends": [

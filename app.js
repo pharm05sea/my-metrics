@@ -20,8 +20,8 @@ import * as duckdb from "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const MONTHS = Array.from({ length: 12 }, (_, i) => `2025-${String(i + 1).padStart(2, "0")}`);
-const S = { db: null, conn: null, loaded: new Set(), schema: null, metrics: [], byId: {}, series: {}, month: "2025-12" };
+const MONTHS = Array.from({ length: 23 }, (_, i) => { const d = new Date(2025, i, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; });  // 2025-01 ~ 2026-11
+const S = { db: null, conn: null, loaded: new Set(), schema: null, metrics: [], byId: {}, series: {}, month: "2026-11" };
 
 // ── 엔진 ─────────────────────────────────────────────
 async function startEngine() {
@@ -35,13 +35,22 @@ async function startEngine() {
 
 async function ensureTables(sql) {
   const names = Object.keys(S.schema.tables).filter(t => new RegExp(`\\b${t}\\b`, "i").test(sql));
+  S.loading ??= {};
   for (const t of names) {
     if (S.loaded.has(t)) continue;
-    $("#engine").textContent = `테이블 «${t}» 받는 중…`;
-    const buf = new Uint8Array(await (await fetch(`data/${t}.parquet`)).arrayBuffer());
-    await S.db.registerFileBuffer(`${t}.parquet`, buf);
-    await S.conn.query(`CREATE VIEW ${t} AS SELECT * FROM '${t}.parquet'`);
-    S.loaded.add(t);
+    if (!S.loading[t]) S.loading[t] = (async () => {   // 같은 테이블을 동시에 두 번 만들지 않도록 한 번만 불러온다
+      const eng = $("#engine"), prevText = eng.textContent, wasReady = /준비됨/.test(prevText);
+      eng.textContent = `테이블 «${t}» 받는 중…`;
+      try {
+      const buf = new Uint8Array(await (await fetch(`data/${t}.parquet`)).arrayBuffer());
+      await S.db.registerFileBuffer(`${t}.parquet`, buf);
+      await S.conn.query(`CREATE OR REPLACE VIEW ${t} AS SELECT * FROM '${t}.parquet'`);
+      S.loaded.add(t);
+      } finally {   // 준비가 끝난 뒤 추가로 받은 테이블이면 상태 문구를 «준비됨»으로 되돌린다
+        if (wasReady) eng.textContent = prevText.replace(/불러온 테이블 \d+개/, `불러온 테이블 ${S.loaded.size}개`);
+      }
+    })();
+    await S.loading[t];
   }
 }
 
@@ -106,11 +115,11 @@ function problems(m) {
 }
 
 async function loadMetrics() {
-  const names = await (await fetch("metrics/index.json")).json();
+  const names = await (await fetch("metrics/index.json", { cache: "no-store" })).json();
   const out = [];
   for (const n of names) {
     try {
-      const j = await (await fetch(`metrics/${encodeURIComponent(n)}`)).json();
+      const j = await (await fetch(`metrics/${encodeURIComponent(n)}`, { cache: "no-store" })).json();
       out.push({ ...j, file: n });
     } catch (err) {
       out.push({ id: n, name: n, file: n, loadError: `정의서 파일을 읽지 못했다: ${err.message}` });
@@ -265,7 +274,7 @@ function cardHtml(m) {
   else if (cur?.hidden) value = `<span class="v none">표시 안 함</span><span class="sub">분모 ${cur.den?.toLocaleString("ko-KR")} — 최소 표본 ${m.elements.min_sample.value.toLocaleString("ko-KR")} 미만</span>`;
   else {
     const y = yoyOf(m, s);
-    value = `<span class="v">${fmt(cur?.value, m)}<small>${esc(unitOf(m))}</small></span>${cur?.den != null ? `<span class="sub">${cur.num.toLocaleString("ko-KR")} ÷ ${cur.den.toLocaleString("ko-KR")}</span>` : ""}${(() => { const a = ytdOf(m, s); return a ? `<span class="sub">${esc(a.label)} ${fmt(a.cur, m)}${esc(unitOf(m))}${a.prev == null ? " · 전년 동기 없음" : ` · 전년 동기 ${fmt(a.prev, m)}${esc(unitOf(m))}${a.text ? ` ${a.up > 0 ? "▲" : a.up < 0 ? "▼" : "–"} ${esc(a.text)}` : ""}`}</span>` : ""; })()}${y ? `<span class="sub">전년 동월(${y.py}) ${fmt(y.prev, m)}${esc(unitOf(m))} · ${y.up > 0 ? "▲" : y.up < 0 ? "▼" : "–"} ${esc(y.text)}</span>` : ""}`;
+    value = `<span class="v">${fmt(cur?.value, m)}<small>${esc(unitOf(m))}</small></span>${cur?.den != null ? `<span class="sub">${cur.num.toLocaleString("ko-KR")} ÷ ${cur.den.toLocaleString("ko-KR")}</span>` : ""}${(() => { const a = ytdOf(m, s); return a ? `<span class="sub">${esc(a.label)} ${fmt(a.cur, m)}${esc(unitOf(m))}${a.prev == null ? " · 전년 동기 없음" : ` · 전년 동기 ${fmt(a.prev, m)}${esc(unitOf(m))}${a.text ? ` <span class="${tone(m, a.up)}">${a.up > 0 ? "▲" : a.up < 0 ? "▼" : "–"} ${esc(a.text)}</span>` : ""}`}</span>` : ""; })()}${y ? `<span class="sub">전년 동월(${y.py}) ${fmt(y.prev, m)}${esc(unitOf(m))} · <span class="${tone(m, y.up)}">${y.up > 0 ? "▲" : y.up < 0 ? "▼" : "–"} ${esc(y.text)}</span></span>` : ""}`;
   }
   const pill = s?.error ? `<span class="pill warn">계산 오류</span>` : probs.length ? `<span class="pill warn">정의 미완성 ${probs.length}</span>` : `<span class="pill ok">정의서 완성</span>`;
 
@@ -361,12 +370,14 @@ function tileDelta(st) {
   if (st.pending || st.s.error || st.cur.hidden) return "";
   const y = yoyOf(st.m, st.s);
   const a = ytdOf(st.m, st.s);
-  const ya = a && a.text ? ` <span class="delta">누적 전년 동기 대비 <b>${a.up > 0 ? "▲" : a.up < 0 ? "▼" : "–"} ${esc(a.text)}</b></span>` : "";
-  const yy = ya + (y ? ` <span class="delta">전년 동월 대비 <b>${y.up > 0 ? "▲" : y.up < 0 ? "▼" : "–"} ${esc(y.text)}</b></span>` : "");
+  const ya = a && a.text ? ` <span class="delta ${tone(st.m, a.up)}">누적 전년 동기 대비 <b>${a.up > 0 ? "▲" : a.up < 0 ? "▼" : "–"} ${esc(a.text)}</b></span>` : "";
+  const yy = ya + (y ? ` <span class="delta ${tone(st.m, y.up)}">전년 동월 대비 <b>${y.up > 0 ? "▲" : y.up < 0 ? "▼" : "–"} ${esc(y.text)}</b></span>` : "");
   if (!st.hasPrev) return `<span class="delta none">전월 값 없음 (첫 달)</span>${yy}`;
   if (!st.delta) return `<span class="delta none">전월 값 없음</span>${yy}`;
-  return `<span class="delta">전월 대비 <b>${st.delta.up > 0 ? "▲" : st.delta.up < 0 ? "▼" : "–"} ${esc(st.delta.text)}</b></span>${yy}`;
+  return `<span class="delta ${tone(st.m, st.delta.up)}">전월 대비 <b>${st.delta.up > 0 ? "▲" : st.delta.up < 0 ? "▼" : "–"} ${esc(st.delta.text)}</b></span>${yy}`;
 }
+// 증감 색: 정의서 better("up"/"down") 기준 좋아짐=gd, 나빠짐=bd, 방향 없음=nt
+const tone = (m, up) => !m?.better || !up ? "nt" : ((up > 0) === (m.better === "up") ? "gd" : "bd");
 // 누적(연초~기준월) 전년 동기 비교
 function ytdOf(m, s) {
   if (!s || s.error || !s.ytd) return null;
@@ -435,7 +446,7 @@ function drawTrendYoy(el, st, d, u, c0, dim, line) {
   Plotly.react(el, traces, {
     margin: { l: 56, r: 12, t: 24, b: 36 }, height: 200, showlegend: true, legend: { orientation: "h", x: 0, y: 1.18, font: { size: 11 } },
     paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)", font: { family: getComputedStyle(document.body).fontFamily, size: 11, color: dim },
-    xaxis: { type: "category", fixedrange: true, showgrid: false, linecolor: line, tickvals: ["1월", "4월", "7월", "10월"] },
+    xaxis: { type: "category", fixedrange: true, showgrid: false, linecolor: line, tickvals: ["1월", "3월", "5월", "7월", "9월", "11월"], tickfont: { size: 11.5, color: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() }, ticks: "outside", ticklen: 4, tickcolor: line },
     yaxis: { tickformat: `,.${d}f`, ticksuffix: u === "%" ? "%" : "", gridcolor: line, zeroline: false, fixedrange: true, automargin: true },
     shapes: [{ type: "line", xref: "x", yref: "paper", x0: `${cm}월`, x1: `${cm}월`, y0: 0, y1: 1, line: { color: dim, width: 1, dash: "dot" } }]
   }, { displayModeBar: false, responsive: true });
@@ -453,11 +464,12 @@ function drawTrend(el, st) {
   if (cy != null) traces.push({ x: [cur], y: [cy], type: "scatter", mode: "markers", marker: { size: 11, color: c0, line: { color: "#fff", width: 2 } }, hoverinfo: "skip", showlegend: false });
   if (S.trendMode === "yoy") return drawTrendYoy(el, st, d, u, c0, dim, line);
   Plotly.react(el, traces, {
-    margin: { l: 56, r: 12, t: 8, b: 44 }, height: 200, showlegend: false, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
+    margin: { l: 56, r: 14, t: 22, b: 46 }, height: 215, showlegend: false, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
     font: { family: getComputedStyle(document.body).fontFamily, size: 11, color: dim },
-    xaxis: { type: "category", tickvals: MONTHS.filter(mo => Number(mo.slice(5)) % 6 === 1), ticktext: MONTHS.filter(mo => Number(mo.slice(5)) % 6 === 1).map(mo => `${mo.slice(2, 4)}.${Number(mo.slice(5))}`), tickangle: 0, title: { text: `${MONTHS[0].slice(0, 4)}년 ~ ${MONTHS[MONTHS.length - 1].slice(0, 4)}년 (연.월)`, standoff: 4 }, fixedrange: true, showgrid: false, linecolor: line },
+    xaxis: { type: "category", tickvals: MONTHS.filter(mo => Number(mo.slice(5)) % 4 === 1), ticktext: MONTHS.filter(mo => Number(mo.slice(5)) % 4 === 1).map(mo => mo.endsWith("-01") ? `<b>${Number(mo.slice(5))}월</b><br>${mo.slice(0, 4)}` : `${Number(mo.slice(5))}월`), tickangle: 0, tickfont: { size: 11.5, color: css.getPropertyValue("--ink").trim() }, ticks: "outside", ticklen: 4, tickcolor: line, fixedrange: true, showgrid: false, linecolor: line },
     yaxis: { tickformat: `,.${d}f`, ticksuffix: u === "%" ? "%" : "", gridcolor: line, zeroline: false, fixedrange: true, automargin: true },
-    shapes: [{ type: "line", xref: "x", yref: "paper", x0: cur, x1: cur, y0: 0, y1: 1, line: { color: dim, width: 1, dash: "dot" } }]
+    shapes: [{ type: "line", xref: "x", yref: "paper", x0: cur, x1: cur, y0: 0, y1: 1, line: { color: dim, width: 1, dash: "dot" } }],
+    annotations: [{ x: cur, xref: "x", y: 1, yref: "paper", yanchor: "bottom", text: `<b>${cur.slice(2, 4)}년 ${Number(cur.slice(5))}월</b>`, showarrow: false, font: { size: 11, color: c0 } }]
   }, { displayModeBar: false, responsive: true });
 }
 
@@ -476,7 +488,7 @@ function renderDashboard() {
   box.querySelectorAll(".tmode button").forEach(b => b.addEventListener("click", () => { S.trendMode = b.dataset.mode; renderDashboard(); }));
 }
 async function loadDashboard() {
-  try { S.dash = await (await fetch("dashboard.json")).json(); }
+  try { S.dash = await (await fetch("dashboard.json", { cache: "no-store" })).json(); }
   catch (err) { S.dash = { error: err.message }; }
 }
 
@@ -514,11 +526,11 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
   if (b.dataset.tab === "dashboard") renderDashboard();   // 숨겨져 있던 동안 크기를 못 잡은 차트를 다시 그린다
 }));
 $("#month").innerHTML = MONTHS.map(m => `<option value="${m}"${m === S.month ? " selected" : ""}>${m}</option>`).join("");
-$("#month").addEventListener("change", e => { S.month = e.target.value; renderCards(); renderDashboard(); });
+$("#month").addEventListener("change", e => { S.month = e.target.value; renderCards(); renderDashboard(); renderViews(); renderReport(); });
 
 (async () => {
   try {
-    S.schema = await (await fetch("schema.json")).json();
+    S.schema = await (await fetch("schema.json", { cache: "no-store" })).json();
     await loadMetrics();
     await loadDashboard();
     renderCards();
@@ -541,3 +553,89 @@ $("#month").addEventListener("change", e => { S.month = e.target.value; renderCa
     document.body.dataset.ready = "error";
   }
 })();
+
+// ── 테마(어둡게·밝게) ──
+(() => {
+  const btn = document.getElementById("theme");
+  const apply = t => {
+    document.documentElement.dataset.theme = t;
+    if (btn) btn.textContent = t === "dark" ? "☀ 밝게" : "☾ 어둡게";
+    try { localStorage.setItem("pd-theme", t); } catch (e) {}
+    if (S.dash) { try { renderDashboard(); } catch (e) {} }
+  };
+  let t = "dark"; try { t = localStorage.getItem("pd-theme") || "dark"; } catch (e) {}
+  apply(t);
+  btn?.addEventListener("click", () => apply(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+})();
+
+// ── 조회 목록(views/): 메뉴별 표. 정의 파일의 SQL을 기준월로 채워 그대로 실행한다 ──
+async function runRows(sql, mo) {
+  const safe = readOnly(fill(sql, mo));
+  if (!safe) throw new Error("읽기(SELECT · WITH)만 실행합니다.");
+  await ensureTables(safe);
+  const t = await S.conn.query(safe);
+  const cols = t.schema.fields.map(f => f.name);
+  const rows = t.toArray().map(r => cols.map(c => { const v = r[c]; return typeof v === "bigint" ? Number(v) : v; }));
+  return { cols, rows };
+}
+const fmtCell = v => v == null ? "" : typeof v === "number" ? v.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) : String(v);
+const cellCls = v => v === "미완료" || v === "초과" || v === "계획일 경과" || /지연$/.test(String(v)) ? "bad" : v === "준수" || v === "이내" ? "good" : "";
+async function renderViews() {
+  while (!S.conn || !S.schema) await new Promise(r => setTimeout(r, 300));
+  if (!S.views) {
+    try {
+      const names = await (await fetch("views/index.json", { cache: "no-store" })).json();
+      S.views = await Promise.all(names.map(async n => (await fetch(`views/${n}`, { cache: "no-store" })).json()));
+    } catch (err) { S.views = []; S.viewsError = err.message; }
+  }
+  const mo = S.month;
+  for (const box of document.querySelectorAll(".views[data-menu]")) {
+    const list = S.views.filter(v => v.menu === box.dataset.menu);
+    if (S.viewsError) { box.innerHTML = `<div class="alert">views/ 를 읽지 못했습니다: ${esc(S.viewsError)}</div>`; continue; }
+    const parts = [];
+    for (const v of list) {
+      let body;
+      try {
+        const { cols, rows } = await runRows(v.sql, mo);
+        if (S.month !== mo) return;            // 계산 중에 기준월이 바뀌면 중단
+        body = rows.length
+          ? `<div class="scroll"><table class="vt"><thead><tr>${cols.map(c => `<th>${esc(c.replace(/_/g, " ").replace(/ pct$/, " %"))}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td class="${typeof x === "number" ? "n" : ""} ${cellCls(x)}">${esc(fmtCell(x))}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="small muted">${rows.length.toLocaleString("ko-KR")}건 · 기준월 ${esc(mo)}</p>`
+          : `<p class="muted small">기준월 ${esc(mo)}에 해당하는 행이 없습니다.</p>`;
+      } catch (err) { body = `<div class="alert">조회하지 못했습니다 — ${esc(err.message)}</div>`; }
+      parts.push(`<div class="view"><h3>${esc(v.name)} <span class="muted small">${esc(v.purpose || "")}</span></h3>${body}${v.note ? `<p class="small muted vnote">※ ${esc(v.note)}</p>` : ""}<details class="vsql"><summary>SQL 보기 · <code>views/${esc(v.id)}.json</code></summary><pre>${esc(v.sql)}</pre></details></div>`);
+    }
+    box.innerHTML = parts.join("") || `<p class="muted small">이 메뉴에 등록된 조회 목록이 없습니다.</p>`;
+  }
+}
+renderViews();
+
+// ── 보고서: 지표 카드 값 + 가정 목표 대비 + 전월·전년 동월·누적 비교 ──
+async function renderReport() {
+  const box = document.getElementById("report-kpi");
+  if (!box) return;
+  document.querySelectorAll(".rmonth").forEach(el => el.textContent = S.month);
+  while (!S.conn || !S.schema || !S.metrics?.length) await new Promise(r => setTimeout(r, 300));
+  for (let i = 0; i < 200 && S.metrics.some(m => !S.series[m.id] || (!S.series[m.id].error && !S.series[m.id].months[MONTHS[MONTHS.length - 1]])); i++) await new Promise(r => setTimeout(r, 300));
+  if (!S.targets) {
+    try { const { rows } = await runRows("SELECT metric_id, target_value, direction FROM metric_targets", S.month); S.targets = Object.fromEntries(rows.map(r => [r[0], { v: r[1], dir: r[2] }])); }
+    catch (e) { S.targets = {}; }
+  }
+  const arrow = (m, d) => d == null ? "—" : `<span class="${tone(m, d.up)}">${d.up > 0 ? "▲" : d.up < 0 ? "▼" : "–"} ${esc(d.text)}</span>`;
+  const rows = S.metrics.map(m => {
+    const s = S.series[m.id]; if (!s || s.error) return null;
+    const cur = s.months[S.month]?.value ?? null, pmv = s.months[MONTHS[MONTHS.indexOf(S.month) - 1]]?.value ?? null;
+    let mom = null;
+    if (cur != null && pmv != null) { const d = cur - pmv; mom = { up: d, text: hasDen(m) ? `${fmtSigned(d, decimalsOf(m))}%p` : pmv === 0 ? "—" : `${fmtSigned(d / Math.abs(pmv) * 100, 1)}%` }; }
+    const y = yoyOf(m, s), a = ytdOf(m, s), t = S.targets[m.id];
+    const hit = t && cur != null ? (t.dir === "이상" ? cur >= t.v : cur <= t.v) : null;
+    const tail = `<td class="n">${arrow(m, mom)}</td><td class="n">${y ? arrow(m, y) : "—"}</td><td class="n">${a ? `${fmt(a.cur, m)}${a.text ? ` (${arrow(m, a)})` : ""}` : "—"}</td>`;
+    return { hasT: !!t, html: t
+      ? `<tr><td>${esc(m.name)}</td><td class="n"><b>${fmt(cur, m)}</b> ${esc(unitOf(m))}</td><td class="n">${t.v.toLocaleString("ko-KR")} ${esc(unitOf(m))} ${t.dir}</td><td class="${hit == null ? "" : hit ? "good" : "bad"}">${hit == null ? "—" : hit ? "달성" : "미달"}</td>${tail}</tr>`
+      : `<tr><td>${esc(m.name)}</td><td class="n"><b>${fmt(cur, m)}</b> ${esc(unitOf(m))}</td>${tail}</tr>` };
+  }).filter(Boolean);
+  const withT = rows.filter(r => r.hasT).map(r => r.html).join(""), noT = rows.filter(r => !r.hasT).map(r => r.html).join("");
+  const head = `<th>전월 대비</th><th>전년 동월 대비</th><th>누적</th>`;
+  box.innerHTML = `<div class="view"><h3>목표 관리 지표 <span class="muted small">목표는 가정값(metric_targets) · 누적은 연초~기준월, 괄호는 전년 동기 대비</span></h3><div class="scroll"><table class="vt"><thead><tr><th>지표</th><th>${esc(S.month)}</th><th>목표(가정)</th><th>달성</th>${head}</tr></thead><tbody>${withT}</tbody></table></div></div>`
+    + (noT ? `<div class="view"><h3>참고 지표 <span class="muted small">목표값이 없는 지표 · 현재 상태 지표는 매달 같은 값</span></h3><div class="scroll"><table class="vt"><thead><tr><th>지표</th><th>${esc(S.month)}</th>${head}</tr></thead><tbody>${noT}</tbody></table></div></div>` : "");
+}
+renderReport();

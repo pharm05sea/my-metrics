@@ -1,0 +1,23 @@
+{
+  "id": "project_status_overview",
+  "name": "과제 상태별 현황",
+  "purpose": "신제품 개발 과제가 상태별로 몇 건인지",
+  "kind": "base",
+  "unit": "",
+  "elements": {
+    "numerator": "",
+    "denominator": "",
+    "period": "",
+    "filter": "",
+    "exclusion": "",
+    "min_sample": {
+      "value": null,
+      "reason": ""
+    }
+  },
+  "sql": "",
+  "sources": [],
+  "rejected": [],
+  "unanswerable": "",
+  "decision": null
+}

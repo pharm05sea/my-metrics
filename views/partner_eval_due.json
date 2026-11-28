@@ -1,0 +1,13 @@
+{
+  "id": "partner_eval_due",
+  "menu": "partner",
+  "name": "제조사 재평가 예정 (기준월 말 + 60일 이내 도래·경과)",
+  "purpose": "최근 적격 평가의 다음 평가 예정일(평가일 + 365일)이 기준월 말 + 60일 이전인 협력사",
+  "sql": "WITH e AS (SELECT partner_id, MAX(evaluation_date) AS last_eval, arg_max(grade, evaluation_date) AS grade, arg_max(next_due, evaluation_date) AS next_due FROM partner_evaluations WHERE evaluation_date <= DATE '{month_end}' GROUP BY 1) SELECT e.partner_id AS 협력사, x.partner_name AS 협력사명, x.partner_type AS 유형, e.grade AS 최근_등급, strftime(e.last_eval, '%Y-%m-%d') AS 최근_평가일, strftime(e.next_due, '%Y-%m-%d') AS 다음_평가_예정일, CASE WHEN e.next_due < DATE '{month_start}' THEN '경과' ELSE '예정' END AS 구분 FROM e JOIN partners x USING (partner_id) WHERE e.next_due <= DATE '{month_end}' + INTERVAL 60 DAY AND x.partner_type = '제조사' ORDER BY e.next_due",
+  "sources": [
+    "partner_evaluations.evaluation_date",
+    "partner_evaluations.next_due",
+    "partner_evaluations.grade"
+  ],
+  "note": "평가 이력은 합성·가정. 재평가 주기 365일은 가정이며 사전에 정의 없음."
+}

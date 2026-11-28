@@ -28,5 +28,6 @@
   ],
   "unanswerable": "완료 판정 기준 · 완료일 정정 이력",
   "kind": "base",
-  "decision": null
+  "decision": null,
+  "better": "up"
 }

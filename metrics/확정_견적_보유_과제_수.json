@@ -34,5 +34,6 @@
   ],
   "unanswerable": "확정의 업무 정의와 판정 기준(사전상 미정) · 확정 후 변경 여부 · 확정 견적이 없는 과제의 원가",
   "kind": "base",
-  "decision": null
+  "decision": null,
+  "better": "up"
 }

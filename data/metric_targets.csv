@@ -1,0 +1,8 @@
+metric_id,target_value,direction
+milestone_ontime_rate,60,이상
+milestone_delay_count,60,이하
+avg_delay_days,10,이하
+cost_vs_target_confirmed,50,이하
+cost_ratio_volume_weighted,105,이하
+confirmed_estimate_projects,25,이상
+milestones_completed,100,이상

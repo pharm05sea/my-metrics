@@ -1,0 +1,14 @@
+{
+  "id": "partner_ms_delay",
+  "menu": "partner",
+  "name": "제조사별 기준월 마일스톤 일정 (주 협력사 기준)",
+  "purpose": "주 협력사로 맡은 과제의 기준월 완료 예정 마일스톤 중 기한 내 완료·지연·미완료 건수",
+  "sql": "WITH m AS (SELECT p.primary_partner_id AS partner_id, COUNT(*) AS n, COUNT(*) FILTER (WHERE m.actual_completion_date <= m.planned_completion_date) AS ok, COUNT(*) FILTER (WHERE m.actual_completion_date > m.planned_completion_date) AS late, COUNT(*) FILTER (WHERE m.actual_completion_date IS NULL) AS open FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소' GROUP BY 1) SELECT m.partner_id AS 협력사, x.partner_name AS 협력사명, x.partner_type AS 유형, m.n AS 예정_건수, m.ok AS 기한내_완료, m.late AS 지연_완료, m.open AS 미완료, ROUND(m.ok * 100.0 / m.n, 1) AS 준수율_pct FROM m JOIN partners x USING (partner_id) WHERE x.partner_type = '제조사' ORDER BY m.n DESC, 준수율_pct",
+  "sources": [
+    "milestones.planned_completion_date",
+    "milestones.actual_completion_date",
+    "projects.primary_partner_id",
+    "projects.project_status"
+  ],
+  "note": "마일스톤 → 과제(1개) → 주 협력사(1곳)로만 연결해 중복 없음(원료사 과제는 제외되므로 합계는 일정 준수율 카드 분모보다 작음). 협력사 성과 지표로 확정된 정의는 아님."
+}

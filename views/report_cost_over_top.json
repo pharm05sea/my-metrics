@@ -1,0 +1,12 @@
+{
+  "id": "report_cost_over_top",
+  "menu": "report",
+  "name": "목표 초과 확정 견적 상위 10건",
+  "purpose": "기준월 확정 견적 중 원가율이 높은 순",
+  "sql": "SELECT c.project_id AS 과제, p.product_name AS 제품명, c.estimated_unit_cost AS 예상_원가, c.target_unit_cost AS 목표_원가, ROUND(c.estimated_unit_cost * 100.0 / c.target_unit_cost, 1) AS 원가율_pct FROM cost_estimates c JOIN projects p ON p.project_id = c.project_id WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND c.estimated_unit_cost > c.target_unit_cost ORDER BY 원가율_pct DESC LIMIT 10",
+  "sources": [
+    "cost_estimates.estimated_unit_cost",
+    "cost_estimates.target_unit_cost"
+  ],
+  "note": "원가 단위·포함 범위는 사전상 미정."
+}

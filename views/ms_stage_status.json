@@ -1,0 +1,14 @@
+{
+  "id": "ms_stage_status",
+  "menu": "ms",
+  "name": "단계별 상태 현황 (기준월 계획분)",
+  "purpose": "기준월에 완료 예정이었던 마일스톤을 단계(S01~S10)와 상태별로 센 표",
+  "sql": "SELECT m.stage_code || ' ' || m.stage_name AS 단계, COUNT(*) AS 합계, COUNT(*) FILTER (WHERE m.milestone_status = '완료') AS 완료, COUNT(*) FILTER (WHERE m.milestone_status = '진행중') AS 진행중, COUNT(*) FILTER (WHERE m.milestone_status = '예정') AS 예정, COUNT(*) FILTER (WHERE m.milestone_status = '보류') AS 보류, COUNT(*) FILTER (WHERE m.actual_completion_date <= m.planned_completion_date) AS 기한내_완료 FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소' GROUP BY 1 ORDER BY 1",
+  "sources": [
+    "milestones.stage_code",
+    "milestones.milestone_status",
+    "milestones.planned_completion_date",
+    "projects.project_status"
+  ],
+  "note": "과제의 '현재 단계'가 아니라 마일스톤 단위로 센 값(현재 단계 산정 방식은 사전상 미정)."
+}

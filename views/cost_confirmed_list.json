@@ -1,0 +1,16 @@
+{
+  "id": "cost_confirmed_list",
+  "menu": "cost",
+  "name": "기준월 확정 견적 목록",
+  "purpose": "견적일이 기준월인 확정 견적의 원가·목표·원가율·예상 판매가",
+  "sql": "SELECT c.project_id AS 과제, p.product_name AS 제품명, p.product_form AS 제형, c.estimate_version AS 차수, strftime(c.estimate_date, '%Y-%m-%d') AS 견적일, c.estimated_unit_cost AS 예상_원가, c.target_unit_cost AS 목표_원가, ROUND(c.estimated_unit_cost * 100.0 / c.target_unit_cost, 1) AS 원가율_pct, CASE WHEN c.estimated_unit_cost > c.target_unit_cost THEN '초과' ELSE '이내' END AS 목표_대비, ROUND(c.estimated_unit_cost / 0.2) AS 예상_판매가, v.planned_annual_volume AS 연간_계획수량 FROM cost_estimates c JOIN projects p ON p.project_id = c.project_id LEFT JOIN project_volumes v ON v.project_id = c.project_id WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' ORDER BY 원가율_pct DESC",
+  "sources": [
+    "cost_estimates.estimated_unit_cost",
+    "cost_estimates.target_unit_cost",
+    "cost_estimates.quotation_status",
+    "cost_estimates.estimate_date",
+    "projects.product_name",
+    "project_volumes.planned_annual_volume"
+  ],
+  "note": "통화 원(사전 6장 9번). 원가 단위(1정·1포 등)·포함 범위는 미정. 예상 판매가 = 예상 원가 ÷ 0.2(원가율 20% 가정). 연간 계획수량은 합성·가정 데이터."
+}

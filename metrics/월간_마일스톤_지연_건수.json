@@ -39,5 +39,6 @@
   ],
   "unanswerable": "지연 원인 · 미완료 건이 실제로 지연인지(추출 기준일 미정, 미완료는 담당자 결정으로 지연에 포함) · 계획일 변경 이력",
   "kind": "base",
-  "decision": null
+  "decision": null,
+  "better": "down"
 }

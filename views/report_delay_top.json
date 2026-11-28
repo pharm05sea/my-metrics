@@ -1,0 +1,12 @@
+{
+  "id": "report_delay_top",
+  "menu": "report",
+  "name": "지연 마일스톤 상위 10건",
+  "purpose": "기준월 계획분 중 늦게 완료한 마일스톤, 지연 일수 큰 순",
+  "sql": "SELECT m.project_id AS 과제, p.product_name AS 제품명, m.stage_code || ' ' || m.stage_name AS 단계, strftime(m.planned_completion_date, '%Y-%m-%d') AS 계획_완료일, strftime(m.actual_completion_date, '%Y-%m-%d') AS 실제_완료일, CAST(m.actual_completion_date - m.planned_completion_date AS INTEGER) AS 지연_일수 FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND m.actual_completion_date > m.planned_completion_date AND p.project_status <> '취소' ORDER BY 지연_일수 DESC LIMIT 10",
+  "sources": [
+    "milestones.planned_completion_date",
+    "milestones.actual_completion_date"
+  ],
+  "note": "미완료 건은 지연 일수를 셀 수 없어 제외."
+}

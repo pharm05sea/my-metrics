@@ -10,3 +10,4 @@ tools/
 .claude/
 .mcp.json
 CLAUDE.md
+_backup_*/

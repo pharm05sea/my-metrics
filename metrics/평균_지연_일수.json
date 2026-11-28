@@ -34,5 +34,6 @@
   ],
   "unanswerable": "미완료 건의 지연 일수(추출 기준일 미정) · 지연 원인 · 영업일/달력일 구분(달력일로 계산)",
   "kind": "base",
-  "decision": null
+  "decision": null,
+  "better": "down"
 }

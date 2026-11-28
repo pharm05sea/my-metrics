@@ -1,0 +1,12 @@
+{
+  "id": "cost_status_dist",
+  "menu": "cost",
+  "name": "견적 상태 분포 (기준월 견적일)",
+  "purpose": "기준월에 나온 견적을 상태별로 센 표",
+  "sql": "SELECT c.quotation_status AS 상태, COUNT(*) AS 견적_건수, COUNT(DISTINCT c.project_id) AS 과제_수 FROM cost_estimates c WHERE c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' GROUP BY 1 ORDER BY 2 DESC",
+  "sources": [
+    "cost_estimates.quotation_status",
+    "cost_estimates.estimate_date"
+  ],
+  "note": "상태의 업무 정의는 사전상 미정."
+}

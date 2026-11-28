@@ -1,6 +1,5 @@
 tools/
 .claude/
 .mcp.json
-
 CLAUDE.md
-README.md
+_backup_*/

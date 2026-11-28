@@ -52,7 +52,7 @@
     },
     "projects": {
       "grain": "신제품 개발 과제 1건",
-      "rows": 240,
+      "rows": 460,
       "columns": [
         {
           "name": "project_id",
@@ -124,7 +124,7 @@
     },
     "milestones": {
       "grain": "과제의 단계별 마일스톤 1건",
-      "rows": 1478,
+      "rows": 3499,
       "columns": [
         {
           "name": "milestone_id",
@@ -193,7 +193,7 @@
     },
     "cost_estimates": {
       "grain": "과제별 원가 견적(또는 원가 검토) 버전 1건",
-      "rows": 515,
+      "rows": 1070,
       "columns": [
         {
           "name": "estimate_id",
@@ -241,7 +241,7 @@
     },
     "project_volumes": {
       "grain": "과제 1건 (합성·가정 데이터: 연간 계획 생산 수량)",
-      "rows": 240,
+      "rows": 460,
       "columns": [
         {
           "name": "project_id",
@@ -250,6 +250,124 @@
         {
           "name": "planned_annual_volume",
           "type": "BIGINT"
+        }
+      ]
+    },
+    "partner_contracts": {
+      "grain": "협력사 1곳 (합성·가정: 계약)",
+      "rows": 150,
+      "columns": [
+        {
+          "name": "partner_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "contract_type",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "contract_start",
+          "type": "DATE"
+        },
+        {
+          "name": "contract_end",
+          "type": "DATE"
+        }
+      ]
+    },
+    "project_partners": {
+      "grain": "과제 × 협력사 × 역할 (합성·가정: 주 협력사 + 보조 협력사)",
+      "rows": 1126,
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "partner_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "partner_evaluations": {
+      "grain": "협력사 적격 평가 1회 (합성·가정)",
+      "rows": 291,
+      "columns": [
+        {
+          "name": "evaluation_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "partner_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "evaluation_date",
+          "type": "DATE"
+        },
+        {
+          "name": "grade",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "result",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "next_due",
+          "type": "DATE"
+        }
+      ]
+    },
+    "quality_issues": {
+      "grain": "품질 이슈 1건 (합성·가정)",
+      "rows": 241,
+      "columns": [
+        {
+          "name": "issue_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "partner_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "project_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "issue_date",
+          "type": "DATE"
+        },
+        {
+          "name": "severity",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "issue_status",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "metric_targets": {
+      "grain": "지표 1개 (가정 목표값)",
+      "rows": 7,
+      "columns": [
+        {
+          "name": "metric_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "target_value",
+          "type": "BIGINT"
+        },
+        {
+          "name": "direction",
+          "type": "VARCHAR"
         }
       ]
     }

@@ -1,0 +1,13 @@
+{
+  "id": "partner_contract_due",
+  "menu": "partner",
+  "name": "제조사 계약 만료 예정 (기준월 ~ 90일 이내)",
+  "purpose": "계약 종료일이 기준월 1일부터 기준월 말일 + 90일 사이인 협력사",
+  "sql": "SELECT c.partner_id AS 협력사, x.partner_name AS 협력사명, x.partner_type AS 유형, c.contract_type AS 계약_유형, strftime(c.contract_end, '%Y-%m-%d') AS 계약_종료일, CAST(c.contract_end - DATE '{month_end}' AS INTEGER) AS 기준월말_대비_일수, (SELECT COUNT(*) FROM projects p WHERE p.primary_partner_id = c.partner_id AND p.project_status = '진행중') AS 진행중_과제 FROM partner_contracts c JOIN partners x USING (partner_id) WHERE c.contract_end BETWEEN DATE '{month_start}' AND DATE '{month_end}' + INTERVAL 90 DAY AND x.partner_type = '제조사' ORDER BY c.contract_end",
+  "sources": [
+    "partner_contracts.contract_end",
+    "partner_contracts.contract_type",
+    "projects.project_status"
+  ],
+  "note": "계약 데이터는 합성·가정. 음수 일수는 기준월 말 이전에 이미 종료됐다는 뜻."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "permit_open",
+  "menu": "permit",
+  "name": "인허가·표시 검토(S07) — 진행중·예정 전체",
+  "purpose": "현재 상태가 진행중·예정·보류인 S07 마일스톤 (계획 완료일 순)",
+  "sql": "SELECT m.project_id AS 과제, p.product_name AS 제품명, strftime(m.planned_completion_date, '%Y-%m-%d') AS 계획_완료일, m.milestone_status AS 상태, CASE WHEN m.planned_completion_date < DATE '{month_start}' THEN '계획일 경과' ELSE '' END AS 비고 FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.stage_code = 'S07' AND m.milestone_status IN ('진행중', '예정', '보류') AND p.project_status <> '취소' ORDER BY m.planned_completion_date LIMIT 100",
+  "sources": [
+    "milestones.stage_code",
+    "milestones.milestone_status",
+    "milestones.planned_completion_date",
+    "projects.project_status"
+  ],
+  "note": "상태는 데이터의 현재 값(기준월 시점 상태 아님). '계획일 경과'는 계획 완료일이 기준월 이전이라는 뜻일 뿐 지연 판정이 아님(기준일 미정). 최대 100건."
+}

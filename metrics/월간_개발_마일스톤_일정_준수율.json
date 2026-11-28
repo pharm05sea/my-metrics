@@ -10,7 +10,10 @@
     "period": "월 단위. 기준은 milestones.planned_completion_date가 그 달 1일부터 말일까지(양 끝 포함)",
     "filter": "없음",
     "exclusion": "취소 과제(projects.project_status가 '취소')에 속한 마일스톤. 마일스톤 자체의 상태(milestone_status)로는 제외하지 않는다",
-    "min_sample": { "value": null, "reason": "정하지 않음 — 부서·제품군 등으로 나눠 볼 때 적용할 표본 기준은 담당자가 선택할 때까지 비워 둔다" }
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 부서·제품군 등으로 나눠 볼 때 적용할 표본 기준은 담당자가 선택할 때까지 비워 둔다"
+    }
   },
   "sql": "SELECT COUNT(*) FILTER (WHERE m.actual_completion_date <= m.planned_completion_date) AS numerator, COUNT(*) AS denominator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소'",
   "sources": [
@@ -36,5 +39,6 @@
     }
   ],
   "unanswerable": "지연 원인(사유 컬럼 없음) · 실제 완료일이 없는 마일스톤이 지연인지 여부(추출 기준일 미정) · 계획 완료일이 중간에 바뀌었는지(변경 이력 없음) · 마일스톤 단위의 담당 부서(과제의 lead_department만 있음)",
-  "decision": null
+  "decision": null,
+  "better": "up"
 }
