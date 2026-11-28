@@ -1,0 +1,12 @@
+# 배포 · 실행 부산물
+.vercel/
+__pycache__/
+*.pyc
+.env
+.env.*
+
+# 공개 제외 (로컬 전용)
+tools/
+.claude/
+.mcp.json
+CLAUDE.md

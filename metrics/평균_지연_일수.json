@@ -1,0 +1,38 @@
+{
+  "id": "avg_delay_days",
+  "name": "평균 지연 일수",
+  "purpose": "그 달에 완료 예정이었던 마일스톤 중 늦게 완료한 건이 계획보다 평균 며칠 늦었는지",
+  "unit": "일",
+  "elements": {
+    "numerator": "planned_completion_date가 기준월이고 actual_completion_date가 planned_completion_date보다 늦은 마일스톤의 (actual_completion_date - planned_completion_date) 일수 평균",
+    "denominator": "없음 — 평균 일수로 보고한다",
+    "period": "월 단위. 기준은 milestones.planned_completion_date(그 달 1일~말일, 양 끝 포함)",
+    "filter": "늦게 완료한 마일스톤만(실제 완료일 > 계획 완료일)",
+    "exclusion": "취소 과제의 마일스톤 · 실제 완료일이 없는 미완료 건(지연 일수를 셀 수 없음)",
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 담당자 결정(2026-11-28)"
+    }
+  },
+  "sql": "SELECT AVG(m.actual_completion_date - m.planned_completion_date) AS numerator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND m.actual_completion_date > m.planned_completion_date AND p.project_status <> '취소'",
+  "sources": [
+    "milestones.planned_completion_date",
+    "milestones.actual_completion_date",
+    "projects.project_status"
+  ],
+  "rejected": [
+    {
+      "name": "중앙값",
+      "sql": "SELECT MEDIAN(m.actual_completion_date - m.planned_completion_date) AS numerator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND m.actual_completion_date > m.planned_completion_date AND p.project_status <> '취소'",
+      "reason": "평균으로 정했다(긴 지연의 영향까지 반영)"
+    },
+    {
+      "name": "실제 완료월 기준",
+      "sql": "SELECT AVG(m.actual_completion_date - m.planned_completion_date) AS numerator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.actual_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND m.actual_completion_date > m.planned_completion_date AND p.project_status <> '취소'",
+      "reason": "지연 건수·준수율 카드와 귀속 월이 달라진다"
+    }
+  ],
+  "unanswerable": "미완료 건의 지연 일수(추출 기준일 미정) · 지연 원인 · 영업일/달력일 구분(달력일로 계산)",
+  "kind": "base",
+  "decision": null
+}

@@ -1,0 +1,31 @@
+{
+  "id": "project_total",
+  "name": "전체 과제 수",
+  "kind": "base",
+  "purpose": "등록된 신제품 개발 과제가 모두 몇 건인지",
+  "unit": "개",
+  "elements": {
+    "numerator": "projects 테이블의 과제 수(상태 무관, 취소·보류 포함)",
+    "denominator": "없음 — 개수로 보고한다",
+    "period": "기준월과 무관하게 현재 등록된 전체 과제로 계산한다(과제 상태 카드와 같은 기준). 담당자 결정: 매달 같은 값으로 표시",
+    "filter": "없음",
+    "exclusion": "없음",
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 담당자 결정(2026-11-28)"
+    }
+  },
+  "sql": "SELECT COUNT(*) AS numerator FROM projects",
+  "sources": [
+    "projects.project_id"
+  ],
+  "rejected": [
+    {
+      "name": "기준월 말까지 시작한 과제만",
+      "sql": "SELECT COUNT(*) AS numerator FROM projects WHERE project_start_date <= DATE '{month_end}'",
+      "reason": "과제 상태 카드와 기준이 달라진다"
+    }
+  ],
+  "unanswerable": "과제 등록·삭제 이력 · 기준월 말 시점의 과제 목록",
+  "decision": null
+}

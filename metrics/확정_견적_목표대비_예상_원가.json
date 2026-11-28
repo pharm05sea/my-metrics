@@ -1,0 +1,34 @@
+{
+  "id": "cost_vs_target_confirmed",
+  "name": "확정 견적 목표 초과 비율",
+  "kind": "base",
+  "purpose": "그 달에 확정된 견적 가운데 예상 단위 원가가 목표 단위 원가를 넘은 견적의 비율",
+  "unit": "%",
+  "elements": {
+    "numerator": "quotation_status가 '확정'이고 estimate_date가 기준월인 견적 중 estimated_unit_cost가 target_unit_cost보다 큰 건수",
+    "denominator": "quotation_status가 '확정'이고 estimate_date가 기준월인 견적 건수(확정 견적은 과제당 1건)",
+    "period": "월 단위. 기준은 cost_estimates.estimate_date(그 달 1일~말일, 양 끝 포함)",
+    "filter": "확정 견적만(quotation_status = '확정')",
+    "exclusion": "없음",
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 담당자 결정(2026-11-28)"
+    }
+  },
+  "sql": "SELECT COUNT(*) FILTER (WHERE c.estimated_unit_cost > c.target_unit_cost) AS numerator, COUNT(*) AS denominator FROM cost_estimates c WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}'",
+  "sources": [
+    "cost_estimates.estimated_unit_cost",
+    "cost_estimates.target_unit_cost",
+    "cost_estimates.quotation_status",
+    "cost_estimates.estimate_date"
+  ],
+  "rejected": [
+    {
+      "name": "기준월 말까지 누적",
+      "sql": "SELECT COUNT(*) FILTER (WHERE c.estimated_unit_cost > c.target_unit_cost) AS numerator, COUNT(*) AS denominator FROM cost_estimates c WHERE c.quotation_status = '확정' AND c.estimate_date <= DATE '{month_end}'",
+      "reason": "다른 견적 카드와 기간 기준이 달라지고 그 달의 변화가 묻힌다"
+    }
+  ],
+  "unanswerable": "목표를 얼마나 넘었는지의 크기(별도 원가율 카드) · 같은 행의 예상·목표 원가가 같은 단위·포함 범위라는 전제(사전상 미정, 담당자 확인 전 — 통화는 원으로 확정) · 확정 이후 원가 변동",
+  "decision": null
+}

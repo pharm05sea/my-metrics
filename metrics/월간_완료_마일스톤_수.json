@@ -1,0 +1,32 @@
+{
+  "id": "milestones_completed",
+  "name": "월간 완료 마일스톤 수",
+  "purpose": "그 달에 실제로 완료된 개발 마일스톤이 몇 건인지",
+  "unit": "건",
+  "elements": {
+    "numerator": "actual_completion_date가 기준월인 마일스톤 수",
+    "denominator": "없음 — 건수로 보고한다",
+    "period": "월 단위. 기준은 milestones.actual_completion_date(그 달 1일~말일, 양 끝 포함)",
+    "filter": "없음",
+    "exclusion": "취소 과제(projects.project_status가 취소)에 속한 마일스톤",
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 담당자 결정(2026-11-28)"
+    }
+  },
+  "sql": "SELECT COUNT(*) AS numerator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.actual_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소'",
+  "sources": [
+    "milestones.actual_completion_date",
+    "projects.project_status"
+  ],
+  "rejected": [
+    {
+      "name": "취소 과제 포함",
+      "sql": "SELECT COUNT(*) AS numerator FROM milestones m WHERE m.actual_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}'",
+      "reason": "다른 마일스톤 카드와 제외 기준이 달라진다"
+    }
+  ],
+  "unanswerable": "완료 판정 기준 · 완료일 정정 이력",
+  "kind": "base",
+  "decision": null
+}

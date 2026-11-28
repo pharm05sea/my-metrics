@@ -1,0 +1,40 @@
+{
+  "id": "cost_ratio_volume_weighted",
+  "name": "확정 견적 원가율(수량 가중)",
+  "kind": "base",
+  "purpose": "그 달에 확정된 견적의 예상 원가가 목표 원가 대비 몇 %인지, 과제별 연간 계획 생산 수량으로 가중해 본 값",
+  "unit": "%",
+  "elements": {
+    "numerator": "확정 견적(quotation_status = '확정', estimate_date가 기준월)의 estimated_unit_cost × project_volumes.planned_annual_volume 합계",
+    "denominator": "같은 견적의 target_unit_cost × project_volumes.planned_annual_volume 합계",
+    "period": "월 단위. 기준은 cost_estimates.estimate_date(그 달 1일~말일, 양 끝 포함)",
+    "filter": "확정 견적만(quotation_status = '확정')",
+    "exclusion": "계획 수량이 빈 칸인 과제(취소 과제)",
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 담당자 결정(2026-11-28)"
+    }
+  },
+  "sql": "SELECT SUM(c.estimated_unit_cost * v.planned_annual_volume) AS numerator, SUM(c.target_unit_cost * v.planned_annual_volume) AS denominator FROM cost_estimates c JOIN project_volumes v ON v.project_id = c.project_id WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND v.planned_annual_volume IS NOT NULL",
+  "sources": [
+    "cost_estimates.estimated_unit_cost",
+    "cost_estimates.target_unit_cost",
+    "cost_estimates.quotation_status",
+    "cost_estimates.estimate_date",
+    "project_volumes.planned_annual_volume"
+  ],
+  "rejected": [
+    {
+      "name": "단순 평균 원가율(과제 동일 비중)",
+      "sql": "SELECT SUM(c.estimated_unit_cost * 1.0 / c.target_unit_cost) AS numerator, COUNT(*) AS denominator FROM cost_estimates c WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}'",
+      "reason": "소량 제품과 주력 제품을 같은 비중으로 쳐서 수량을 반영하려는 목적과 다르다"
+    },
+    {
+      "name": "합계 원가율(수량 없이)",
+      "sql": "SELECT SUM(c.estimated_unit_cost) AS numerator, SUM(c.target_unit_cost) AS denominator FROM cost_estimates c WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}'",
+      "reason": "단가가 큰 제품에 가중되고 생산 수량은 반영하지 않는다"
+    }
+  ],
+  "unanswerable": "실제 생산·판매 수량(project_volumes는 합성·가정 데이터) · 같은 행의 예상·목표 원가가 같은 단위·포함 범위라는 전제(사전상 미정, 담당자 확인 전 — 통화는 원으로 확정)",
+  "decision": null
+}

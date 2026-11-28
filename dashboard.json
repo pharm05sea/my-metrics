@@ -1,0 +1,19 @@
+{
+  "title": "월간 운영 회의",
+  "headline": [
+    "project_total",
+    "project_status_active",
+    "partner_type_active_projects"
+  ],
+  "trends": [
+    "milestone_ontime_rate",
+    "milestone_delay_count",
+    "confirmed_estimate_projects",
+    "confirmed_estimate_sale_price",
+    "cost_vs_target_confirmed",
+    "cost_ratio_volume_weighted",
+    "new_projects_started",
+    "milestones_completed",
+    "avg_delay_days"
+  ]
+}

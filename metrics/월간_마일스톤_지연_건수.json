@@ -1,0 +1,43 @@
+{
+  "id": "milestone_delay_count",
+  "name": "월간 마일스톤 지연 건수",
+  "purpose": "그 달에 완료 예정이었던 개발 마일스톤 중 계획일까지 끝내지 못한 건이 몇 건인지",
+  "unit": "건",
+  "elements": {
+    "numerator": "기준월에 완료 예정이었던(planned_completion_date가 그 달) 마일스톤 중 actual_completion_date가 planned_completion_date보다 늦거나, actual_completion_date가 비어 있는(미완료) 건수",
+    "denominator": "없음 — 건수로 보고한다",
+    "period": "월 단위. 기준은 milestones.planned_completion_date(그 달 1일~말일, 양 끝 포함)",
+    "filter": "없음",
+    "exclusion": "취소 과제(projects.project_status가 '취소')에 속한 마일스톤",
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 담당자 결정(2026-11-28)"
+    }
+  },
+  "sql": "SELECT COUNT(*) FILTER (WHERE m.actual_completion_date IS NULL OR m.actual_completion_date > m.planned_completion_date) AS numerator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소'",
+  "sources": [
+    "milestones.planned_completion_date",
+    "milestones.actual_completion_date",
+    "projects.project_status"
+  ],
+  "rejected": [
+    {
+      "name": "실제 완료월 기준",
+      "sql": "SELECT COUNT(*) FILTER (WHERE m.actual_completion_date > m.planned_completion_date) AS numerator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.actual_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소'",
+      "reason": "일정 준수율 카드와 귀속 월이 달라지고 아직 끝나지 않은 건이 잡히지 않는다"
+    },
+    {
+      "name": "미완료 제외(늦게 완료한 건만)",
+      "sql": "SELECT COUNT(*) FILTER (WHERE m.actual_completion_date > m.planned_completion_date) AS numerator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소'",
+      "reason": "담당자가 미완료 건을 포함하기로 정했다"
+    },
+    {
+      "name": "취소 과제 포함",
+      "sql": "SELECT COUNT(*) FILTER (WHERE m.actual_completion_date IS NULL OR m.actual_completion_date > m.planned_completion_date) AS numerator FROM milestones m WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}'",
+      "reason": "일정 준수율 카드와 제외 기준이 달라진다"
+    }
+  ],
+  "unanswerable": "지연 원인 · 미완료 건이 실제로 지연인지(추출 기준일 미정, 미완료는 담당자 결정으로 지연에 포함) · 계획일 변경 이력",
+  "kind": "base",
+  "decision": null
+}

@@ -1,0 +1,40 @@
+{
+  "id": "milestone_ontime_rate",
+  "name": "월간 개발 마일스톤 일정 준수율",
+  "purpose": "월간 상품기획개발 보고서에서, 해당 월에 완료 예정이었던 개발 마일스톤 중 계획일까지 완료한 비율",
+  "kind": "base",
+  "unit": "%",
+  "elements": {
+    "numerator": "기준월에 완료 예정이었던(planned_completion_date가 그 달) 마일스톤 중 actual_completion_date가 planned_completion_date와 같거나 이른 건수. 실제 완료일이 빈 칸인 마일스톤은 분자에 들어가지 않는다",
+    "denominator": "기준월에 완료 예정이었던(planned_completion_date가 그 달) 마일스톤 건수. 실제 완료일이 없는 마일스톤도 분모에 포함한다",
+    "period": "월 단위. 기준은 milestones.planned_completion_date가 그 달 1일부터 말일까지(양 끝 포함)",
+    "filter": "없음",
+    "exclusion": "취소 과제(projects.project_status가 '취소')에 속한 마일스톤. 마일스톤 자체의 상태(milestone_status)로는 제외하지 않는다",
+    "min_sample": { "value": null, "reason": "정하지 않음 — 부서·제품군 등으로 나눠 볼 때 적용할 표본 기준은 담당자가 선택할 때까지 비워 둔다" }
+  },
+  "sql": "SELECT COUNT(*) FILTER (WHERE m.actual_completion_date <= m.planned_completion_date) AS numerator, COUNT(*) AS denominator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소'",
+  "sources": [
+    "milestones.planned_completion_date",
+    "milestones.actual_completion_date",
+    "projects.project_status"
+  ],
+  "rejected": [
+    {
+      "name": "분모를 기준월에 완료된 마일스톤만으로 계산",
+      "sql": "SELECT COUNT(*) FILTER (WHERE m.actual_completion_date <= m.planned_completion_date) AS numerator, COUNT(*) AS denominator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND m.actual_completion_date IS NOT NULL AND p.project_status <> '취소'",
+      "reason": "기한 안에 끝내지 못한 미완료 건이 분모에서 빠져, 완료 예정이던 것 중이라는 재려는 대상과 달라진다"
+    },
+    {
+      "name": "기준월을 계획 완료월이 아니라 실제 완료월로 계산",
+      "sql": "SELECT COUNT(*) FILTER (WHERE m.actual_completion_date <= m.planned_completion_date) AS numerator, COUNT(*) AS denominator FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.actual_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소'",
+      "reason": "그 달에 계획된 일이 아니라 이전 달 계획분의 지연이 섞이고, 아직 끝나지 않은 건은 잡히지 않는다"
+    },
+    {
+      "name": "마일스톤 건수가 아니라 과제 수로 계산(해당 월 예정 마일스톤을 모두 기한 내 완료한 과제만 준수)",
+      "sql": "WITH t AS (SELECT m.project_id, COUNT(*) AS n, COUNT(*) FILTER (WHERE m.actual_completion_date <= m.planned_completion_date) AS ok FROM milestones m JOIN projects p ON p.project_id = m.project_id WHERE m.planned_completion_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소' GROUP BY m.project_id) SELECT COUNT(*) FILTER (WHERE n = ok) AS numerator, COUNT(*) AS denominator FROM t",
+      "reason": "한 과제의 여러 마일스톤이 하나로 묶여 단계별 일정 지연이 가려지고, 재려는 단위(마일스톤)와 다르다"
+    }
+  ],
+  "unanswerable": "지연 원인(사유 컬럼 없음) · 실제 완료일이 없는 마일스톤이 지연인지 여부(추출 기준일 미정) · 계획 완료일이 중간에 바뀌었는지(변경 이력 없음) · 마일스톤 단위의 담당 부서(과제의 lead_department만 있음)",
+  "decision": null
+}

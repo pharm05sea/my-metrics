@@ -1,0 +1,257 @@
+{
+  "note": "한 줄이 무엇인지(grain)는 사람이 정한 것입니다. 조인하기 전에 반드시 봅니다.",
+  "tables": {
+    "partners": {
+      "grain": "협력사 1곳",
+      "rows": 150,
+      "columns": [
+        {
+          "name": "partner_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "partner_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "partner_type",
+          "type": "VARCHAR",
+          "values": [
+            "시험·분석기관",
+            "원료사",
+            "제조사",
+            "포장재사"
+          ]
+        },
+        {
+          "name": "country",
+          "type": "VARCHAR",
+          "values": [
+            "독일",
+            "미국",
+            "베트남",
+            "이탈리아",
+            "인도",
+            "일본",
+            "중국",
+            "한국",
+            "호주"
+          ]
+        },
+        {
+          "name": "qualification_status",
+          "type": "VARCHAR",
+          "values": [
+            "승인",
+            "승인보류",
+            "조건부승인",
+            "평가중"
+          ]
+        }
+      ]
+    },
+    "projects": {
+      "grain": "신제품 개발 과제 1건",
+      "rows": 240,
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "product_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "product_category",
+          "type": "VARCHAR",
+          "values": [
+            "건강기능식품",
+            "일반식품"
+          ]
+        },
+        {
+          "name": "product_form",
+          "type": "VARCHAR",
+          "values": [
+            "간편식",
+            "과립",
+            "구미",
+            "바",
+            "분말(스틱)",
+            "소스",
+            "시리얼",
+            "액상",
+            "음료",
+            "정제",
+            "젤리",
+            "캡슐"
+          ]
+        },
+        {
+          "name": "project_start_date",
+          "type": "DATE"
+        },
+        {
+          "name": "target_launch_date",
+          "type": "DATE"
+        },
+        {
+          "name": "project_status",
+          "type": "VARCHAR",
+          "values": [
+            "보류",
+            "진행중",
+            "출시완료",
+            "취소"
+          ]
+        },
+        {
+          "name": "lead_department",
+          "type": "VARCHAR",
+          "values": [
+            "건기식개발팀",
+            "상품기획팀",
+            "연구개발팀",
+            "일반식품개발팀"
+          ]
+        },
+        {
+          "name": "primary_partner_id",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    "milestones": {
+      "grain": "과제의 단계별 마일스톤 1건",
+      "rows": 1478,
+      "columns": [
+        {
+          "name": "milestone_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "project_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "stage_code",
+          "type": "VARCHAR",
+          "values": [
+            "S01",
+            "S02",
+            "S03",
+            "S04",
+            "S05",
+            "S06",
+            "S07",
+            "S08",
+            "S09",
+            "S10"
+          ]
+        },
+        {
+          "name": "stage_name",
+          "type": "VARCHAR",
+          "values": [
+            "기획·컨셉 확정",
+            "시생산",
+            "시장·경쟁 조사",
+            "시제품 제작",
+            "안정성·품질 시험",
+            "원료·처방 검토",
+            "인허가·표시 검토",
+            "출시",
+            "포장·디자인 확정",
+            "협력사 선정·견적"
+          ]
+        },
+        {
+          "name": "planned_start_date",
+          "type": "DATE"
+        },
+        {
+          "name": "planned_completion_date",
+          "type": "DATE"
+        },
+        {
+          "name": "actual_completion_date",
+          "type": "DATE"
+        },
+        {
+          "name": "milestone_status",
+          "type": "VARCHAR",
+          "values": [
+            "보류",
+            "예정",
+            "완료",
+            "진행중",
+            "취소"
+          ]
+        }
+      ]
+    },
+    "cost_estimates": {
+      "grain": "과제별 원가 견적(또는 원가 검토) 버전 1건",
+      "rows": 515,
+      "columns": [
+        {
+          "name": "estimate_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "project_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "estimate_version",
+          "type": "VARCHAR",
+          "values": [
+            "V1",
+            "V2",
+            "V3",
+            "V4",
+            "V5"
+          ]
+        },
+        {
+          "name": "estimate_date",
+          "type": "DATE"
+        },
+        {
+          "name": "estimated_unit_cost",
+          "type": "BIGINT"
+        },
+        {
+          "name": "target_unit_cost",
+          "type": "BIGINT"
+        },
+        {
+          "name": "quotation_status",
+          "type": "VARCHAR",
+          "values": [
+            "검토중",
+            "견적요청중",
+            "반려",
+            "재견적요청",
+            "확정"
+          ]
+        }
+      ]
+    },
+    "project_volumes": {
+      "grain": "과제 1건 (합성·가정 데이터: 연간 계획 생산 수량)",
+      "rows": 240,
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "planned_annual_volume",
+          "type": "BIGINT"
+        }
+      ]
+    }
+  }
+}

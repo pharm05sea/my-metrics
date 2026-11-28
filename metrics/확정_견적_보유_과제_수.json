@@ -1,0 +1,38 @@
+{
+  "id": "confirmed_estimate_projects",
+  "name": "확정 견적 보유 과제 수",
+  "purpose": "그 달에 확정 견적이 나온 개발 과제가 몇 개인지",
+  "unit": "개",
+  "elements": {
+    "numerator": "quotation_status가 '확정'이고 estimate_date가 기준월인 견적을 가진 과제 수(project_id 고유 개수)",
+    "denominator": "없음 — 개수로 보고한다",
+    "period": "월 단위. 기준은 cost_estimates.estimate_date(그 달 1일~말일, 양 끝 포함)",
+    "filter": "없음",
+    "exclusion": "없음(취소 과제 포함 — 담당자 결정)",
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 담당자 결정(2026-11-28)"
+    }
+  },
+  "sql": "SELECT COUNT(DISTINCT c.project_id) AS numerator FROM cost_estimates c WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}'",
+  "sources": [
+    "cost_estimates.quotation_status",
+    "cost_estimates.estimate_date",
+    "cost_estimates.project_id"
+  ],
+  "rejected": [
+    {
+      "name": "기준월 말까지 누적",
+      "sql": "SELECT COUNT(DISTINCT c.project_id) AS numerator FROM cost_estimates c WHERE c.quotation_status = '확정' AND c.estimate_date <= DATE '{month_end}'",
+      "reason": "그 달에 새로 확정된 과제를 보려는 목적과 달리 이전 달 확정분이 계속 쌓인다"
+    },
+    {
+      "name": "취소 과제 제외",
+      "sql": "SELECT COUNT(DISTINCT c.project_id) AS numerator FROM cost_estimates c JOIN projects p ON p.project_id = c.project_id WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}' AND p.project_status <> '취소'",
+      "reason": "담당자가 취소 과제를 포함하기로 정했다"
+    }
+  ],
+  "unanswerable": "확정의 업무 정의와 판정 기준(사전상 미정) · 확정 후 변경 여부 · 확정 견적이 없는 과제의 원가",
+  "kind": "base",
+  "decision": null
+}

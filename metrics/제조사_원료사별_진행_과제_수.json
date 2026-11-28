@@ -1,0 +1,38 @@
+{
+  "id": "partner_type_active_projects",
+  "name": "진행 과제 중 제조사 비율",
+  "purpose": "진행중인 개발 과제 가운데 주 협력사가 제조사인 과제의 비율",
+  "unit": "%",
+  "elements": {
+    "numerator": "project_status가 '진행중'이고 주 협력사(primary_partner_id → partners)의 partner_type이 '제조사'인 과제 수",
+    "denominator": "project_status가 '진행중'인 과제 수",
+    "period": "기준월과 무관하게 현재 상태로 계산한다(상태 변경일 컬럼이 없어 월별 시점 상태는 알 수 없음). 담당자 결정: 매달 같은 값으로 표시",
+    "filter": "진행중 과제만(project_status = '진행중')",
+    "exclusion": "없음",
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 담당자 결정(2026-11-28)"
+    }
+  },
+  "sql": "SELECT COUNT(*) FILTER (WHERE x.partner_type = '제조사') AS numerator, COUNT(*) AS denominator FROM projects p JOIN partners x ON x.partner_id = p.primary_partner_id WHERE p.project_status = '진행중'",
+  "sources": [
+    "projects.project_status",
+    "projects.primary_partner_id",
+    "partners.partner_type"
+  ],
+  "rejected": [
+    {
+      "name": "제조사 진행 과제 수(개수 카드)",
+      "sql": "SELECT COUNT(*) AS numerator FROM projects p JOIN partners x ON x.partner_id = p.primary_partner_id WHERE p.project_status = '진행중' AND x.partner_type = '제조사'",
+      "reason": "담당자가 개수 대신 제조사 비율로 보기로 정했다"
+    },
+    {
+      "name": "보류 과제까지 포함",
+      "sql": "SELECT COUNT(*) FILTER (WHERE x.partner_type = '제조사') AS numerator, COUNT(*) AS denominator FROM projects p JOIN partners x ON x.partner_id = p.primary_partner_id WHERE p.project_status IN ('진행중', '보류')",
+      "reason": "담당자가 진행의 범위를 진행중만으로 정했다"
+    }
+  ],
+  "unanswerable": "주 협력사 외 보조 협력사 · 협력사 유형별 역할 · 상태 변경 시점 · 상태 판정 기준 · 기준월 말 시점의 상태(변경 이력 없음)",
+  "kind": "base",
+  "decision": null
+}

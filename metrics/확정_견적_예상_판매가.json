@@ -1,0 +1,38 @@
+{
+  "id": "confirmed_estimate_sale_price",
+  "name": "확정 견적 예상 판매가(원가율 20%)",
+  "purpose": "원가율을 20%로 가정할 때, 그 달에 확정된 견적의 예상 단위 원가로 추정한 판매가의 평균",
+  "unit": "원",
+  "elements": {
+    "numerator": "quotation_status가 '확정'이고 estimate_date가 기준월인 견적의 estimated_unit_cost ÷ 0.20 의 평균(원가율 20%는 담당자 가정)",
+    "denominator": "없음 — 평균값으로 보고한다",
+    "period": "월 단위. 기준은 cost_estimates.estimate_date(그 달 1일~말일, 양 끝 포함)",
+    "filter": "확정 견적만(quotation_status = '확정')",
+    "exclusion": "없음",
+    "min_sample": {
+      "value": null,
+      "reason": "정하지 않음 — 담당자 결정(2026-11-28)"
+    }
+  },
+  "sql": "SELECT AVG(c.estimated_unit_cost / 0.2) AS numerator FROM cost_estimates c WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}'",
+  "sources": [
+    "cost_estimates.estimated_unit_cost",
+    "cost_estimates.quotation_status",
+    "cost_estimates.estimate_date"
+  ],
+  "rejected": [
+    {
+      "name": "중앙값",
+      "sql": "SELECT MEDIAN(c.estimated_unit_cost / 0.2) AS numerator FROM cost_estimates c WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}'",
+      "reason": "담당자가 평균으로 정했다"
+    },
+    {
+      "name": "합계",
+      "sql": "SELECT SUM(c.estimated_unit_cost / 0.2) AS numerator FROM cost_estimates c WHERE c.quotation_status = '확정' AND c.estimate_date BETWEEN DATE '{month_start}' AND DATE '{month_end}'",
+      "reason": "담당자가 평균으로 정했다"
+    }
+  ],
+  "unanswerable": "실제 판매가 · 원가의 판매 단위(1정·1포 등, 사전상 미정 — 통화는 원으로 확정, 사전 6장 9번) · 제품마다 단위가 다를 때 평균의 의미 · 원가율 20%의 근거(담당자 가정)",
+  "kind": "base",
+  "decision": null
+}

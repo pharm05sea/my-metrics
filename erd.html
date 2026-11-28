@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신제품 기획개발 ERD</title>
+<style>
+  body { font-family: "Malgun Gothic", system-ui, sans-serif; margin: 0; padding: 24px 16px; background: #fff; color: #1f2933; line-height: 1.55; }
+  main { max-width: 1000px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 20px; color: #52606d; font-size: .9rem; }
+  .diagram { overflow-x: auto; border: 1px solid #e4e7eb; border-radius: 8px; padding: 16px; }
+  .note { margin: 8px 0 0; color: #52606d; font-size: .85rem; }
+  h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { border: 1px solid #e4e7eb; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f5f7fa; }
+  td.k { white-space: nowrap; font-family: Consolas, monospace; }
+  .warn { border-left: 4px solid #d9822b; background: #fdf6ec; padding: 10px 14px; border-radius: 4px; margin: 10px 0; font-size: .92rem; }
+  ul { margin: 6px 0; padding-left: 20px; }
+  code { font-family: Consolas, monospace; background: #f5f7fa; padding: 0 3px; border-radius: 3px; }
+  #fail { display: none; color: #b42318; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>신제품 기획개발 ERD</h1>
+  <p class="sub">partners · projects · milestones · cost_estimates — 선은 데이터를 조회해 값이 실제로 이어지는 것만 그었습니다. (확인일 2026-11-28, data/*.csv를 읽기만 함)</p>
+
+  <div class="diagram">
+<pre class="mermaid">
+erDiagram
+    partners ||--o{ projects : "primary_partner_id"
+    projects ||--o{ milestones : "project_id"
+    projects ||--o{ cost_estimates : "project_id"
+
+    partners {
+        varchar partner_id PK
+        varchar partner_type
+        varchar qualification_status
+    }
+    projects {
+        varchar project_id PK
+        varchar primary_partner_id FK
+        varchar project_status
+        date project_start_date
+        date target_launch_date
+    }
+    milestones {
+        varchar milestone_id PK
+        varchar project_id FK
+        varchar stage_code
+        date planned_completion_date
+        date actual_completion_date
+        varchar milestone_status
+    }
+    cost_estimates {
+        varchar estimate_id PK
+        varchar project_id FK
+        varchar estimate_version
+        date estimate_date
+        bigint estimated_unit_cost
+        bigint target_unit_cost
+        varchar quotation_status
+    }
+</pre>
+  </div>
+  <p id="fail">그림을 그리는 Mermaid 라이브러리를 불러오지 못했습니다. 인터넷에 연결된 상태에서 다시 열어 주세요. 위 텍스트가 ERD 원문입니다.</p>
+  <p class="note">
+    선 모양: <code>||</code> = 반드시 1, <code>o{</code> = 0건 이상. 키(PK·FK)와 지표 계산에 쓰는 컬럼만 표시했고, 표시한 컬럼명·자료형은 모두 실제 파일과 <code>docs/데이터_사전.md</code>에서 확인했습니다(만든 컬럼 없음).<br>
+    표시하지 않은 컬럼: partners.partner_name · country / projects.product_name · product_category · product_form · lead_department / milestones.stage_name · planned_start_date.
+    milestones와 cost_estimates 사이에는 직접 연결이 없어 선을 긋지 않았습니다(데이터 사전 3장도 같음).
+  </p>
+
+  <h2>테이블마다 한 행이 뜻하는 것</h2>
+  <table>
+    <thead><tr><th>테이블</th><th>한 행 =</th><th>기본키 / 행 수</th></tr></thead>
+    <tbody>
+      <tr><td class="k">partners</td><td>협력사 1곳 (제조사·원료사·포장재사·시험·분석기관)</td><td>partner_id / 150</td></tr>
+      <tr><td class="k">projects</td><td>신제품 개발 과제 1건. 주 협력사는 1곳</td><td>project_id / 240</td></tr>
+      <tr><td class="k">milestones</td><td>개발 과제의 단계(S01~S10) 마일스톤 1건. 한 과제에서 같은 단계는 1번만 나옴</td><td>milestone_id / 1,478</td></tr>
+      <tr><td class="k">cost_estimates</td><td>과제의 원가 견적(원가 검토) 차수 1건(V1~V5). 한 과제에서 같은 차수는 1번만 나옴</td><td>estimate_id / 515</td></tr>
+    </tbody>
+  </table>
+
+  <h2>선마다 확인한 방법과 건수</h2>
+  <table>
+    <thead><tr><th>선 (부모 1 → 자식 N)</th><th>데이터에서 확인한 방법과 결과</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="k">partners.partner_id → projects.primary_partner_id<br>(1 : 0..N)</td>
+        <td>projects 240건을 partners에 조인하면 240건이 모두 붙고, 빈 값과 짝 없는 값은 0건입니다. partner_id 150개는 중복이 없습니다. 과제를 가진 협력사는 96곳(협력사당 1~6건, 중앙값 2)이고, 과제가 없는 협력사가 54곳입니다.</td>
+      </tr>
+      <tr>
+        <td class="k">projects.project_id → milestones.project_id<br>(1 : 0..N)</td>
+        <td>milestones 1,478건을 projects에 조인하면 1,478건이 모두 붙고, 빈 값과 짝 없는 값은 0건입니다. project_id 240개는 중복이 없습니다. 마일스톤이 있는 과제는 224개(과제당 2~10건, 중앙값 6.5)이고, 없는 과제가 16개입니다.</td>
+      </tr>
+      <tr>
+        <td class="k">projects.project_id → cost_estimates.project_id<br>(1 : 0..N)</td>
+        <td>cost_estimates 515건을 projects에 조인하면 515건이 모두 붙고, 빈 값과 짝 없는 값은 0건입니다. 견적이 있는 과제는 184개(과제당 1~5건, 중앙값 3)이고, 없는 과제가 56개입니다.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="note">세 선 모두 컬럼명이 같다는 이유가 아니라 위처럼 값이 실제로 이어지는지를 조회해서 그렸습니다. 자식 쪽 키가 비어 있는 행이 없어서 자식은 부모 1개에 반드시 연결됩니다(관찰값).</p>
+
+  <h2>조인할 때 중복 집계가 생기는 지점</h2>
+  <div class="warn">
+    <b>핵심:</b> 한 과제에 마일스톤(최대 10건)과 견적 차수(최대 5건)가 각각 여러 건 붙습니다. 두 표를 과제 기준으로 한꺼번에 조인하면 두 건수가 곱해져 행이 복제됩니다.
+  </div>
+  <ul>
+    <li><b>과제 수가 부풀거나 줄어듭니다.</b> projects ⋈ milestones ⋈ cost_estimates(INNER)는 3,520행에 서로 다른 과제 170개이고, LEFT JOIN은 3,854행에 과제 240개입니다. 조인 후 <code>COUNT(*)</code>는 과제 수(240)가 아닙니다. INNER는 마일스톤이나 견적이 없는 과제 70개를 잃습니다.</li>
+    <li><b>원가 합계가 부풀어 오릅니다.</b> 마일스톤과 함께 조인한 뒤 <code>estimated_unit_cost</code>를 더하면 532,320이 3,629,070(약 6.8배)이 되고, <code>target_unit_cost</code>는 481,620이 3,305,890이 됩니다.</li>
+    <li><b>target_unit_cost는 조인 없이도 중복입니다.</b> 같은 과제의 모든 차수에 같은 값이 반복 기재되어 있어(값이 다른 과제 0개), cost_estimates만 합산해도 과제 단위 목표원가가 차수 수만큼 더해집니다. 과제별 값 1개씩만 더하면 167,060입니다.</li>
+    <li><b>협력사 기준 집계도 같습니다.</b> partners ⋈ projects 뒤 협력사 수를 세면 과제 수만큼 복제됩니다(협력사 96곳이 240행으로 늘어남). 여기에 milestones까지 이으면 협력사·과제 수가 더 부풀어 오릅니다.</li>
+    <li><b>안전한 방법(데이터 사전 3장·6장 4번):</b> 필요한 단위(과제 / 마일스톤 / 견적 차수)로 먼저 집계한 뒤 projects에 LEFT JOIN합니다. 원가를 데이터 사전 6장 7번대로 '확정' 견적만 쓰면 과제당 최대 1건이라 견적 쪽 복제는 사라지지만, 마일스톤과 같이 조인하면 마일스톤 수만큼 복제됩니다.</li>
+  </ul>
+</main>
+<script type="module">
+  try {
+    const mermaid = (await import("https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs")).default;
+    mermaid.initialize({ startOnLoad: false, theme: "default" });
+    await mermaid.run({ querySelector: ".mermaid" });
+  } catch (e) {
+    document.getElementById("fail").style.display = "block";
+  }
+</script>
+</body>
+</html>
