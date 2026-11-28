@@ -11,3 +11,6 @@ tools/
 .mcp.json
 CLAUDE.md
 _backup_*/
+
+# 로컬 SQLite 사본 (data/*.csv에서 재생성)
+my_data.db
